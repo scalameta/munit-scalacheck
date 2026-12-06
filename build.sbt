@@ -1,6 +1,5 @@
 import com.typesafe.tools.mima.core._
 import Extensions._
-import scala.collection.mutable
 
 def junitVersion = "4.13.2"
 
@@ -120,7 +119,6 @@ lazy val munitScalacheck = projectMatrix
   .settings(
     moduleName := munitScalacheckName,
     sharedSettings,
-    unmanagedMainSources(munitScalacheckName, "shared"),
     libraryDependencies ++= Seq(
       "org.scalacheck" %% "scalacheck" % "1.20.0",
       "org.scalameta" %% "munit-diff" % munitVersion,
@@ -154,7 +152,6 @@ lazy val tests = projectMatrix
   .enablePlugins(BuildInfoPlugin)
   .settings(
     sharedSettings,
-    unmanagedSources("tests", "shared"),
     buildInfoPackage := "munit",
     buildInfoKeys := Seq[BuildInfoKey](
       "sourceDirectory" ->
@@ -170,35 +167,4 @@ lazy val tests = projectMatrix
 
 Global / excludeLintKeys ++= Set(
   mimaPreviousArtifacts
-)
-
-// crossProject's layout, wired by hand: a matrix has one base directory, so
-// each cell names the trees it shares. Absent directories are harmless.
-def roots(name: String, cfg: String, dirs: String*) = Def.setting[Seq[File]] {
-  val variants = new mutable.ListBuffer[String]()
-  variants += "scala"
-  variants += "java"
-  CrossVersion.partialVersion(scalaVersion.value) match {
-    case Some((2, minor)) =>
-      variants += "scala-2"
-      if (minor < 13) variants += "scala-pre-2.13"
-    case Some((3, _)) => variants += "scala-3"
-    case _            =>
-  }
-  val root = (ThisBuild / baseDirectory).value / name
-  for (dir <- dirs; base = root / dir / "src" / cfg; variant <- variants)
-    yield base / variant
-}
-
-def unmanagedMainSources(name: String, dirs: String*) = Def.settings(
-  Compile / unmanagedSourceDirectories ++= roots(name, "main", dirs: _*).value
-)
-
-def unmanagedTestSources(name: String, dirs: String*) = Def.settings(
-  Test / unmanagedSourceDirectories ++= roots(name, "test", dirs: _*).value
-)
-
-def unmanagedSources(name: String, dirs: String*) = Def.settings(
-  unmanagedMainSources(name, dirs: _*),
-  unmanagedTestSources(name, dirs: _*)
 )
