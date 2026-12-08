@@ -32,7 +32,7 @@ class CustomPrinterSuite extends FunSuite with ScalaCheckSuite {
     s"Foo(INT($i))"
   }
 
-  private val listPrinter: Printer = Printer.apply { case l: List[_] =>
+  private val listPrinter: Printer = Printer.apply { case l: List[?] =>
     l.mkString("[", ",", "]")
   }
 

@@ -1,5 +1,5 @@
-import com.typesafe.tools.mima.core._
-import Extensions._
+import com.typesafe.tools.mima.core.*
+import Extensions.*
 
 def junitVersion = "4.13.2"
 
@@ -51,7 +51,7 @@ def scalafixOn(arg: String) = {
   val scalafixTargets =
     Seq(munitScalacheck, tests).flatMap(m => Seq(m.jvm, m.js).map(_(scala212)))
   val args = Seq(s"scalafix $arg", s"Test/scalafix $arg")
-  onEach(scalafixTargets, "scalafixEnable")(args: _*)
+  onEach(scalafixTargets, "scalafixEnable")(args*)
 }
 
 def onEach(ps: Seq[Project], preTasks: String*)(postTasks: String*) =
