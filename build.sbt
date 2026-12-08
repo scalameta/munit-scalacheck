@@ -22,16 +22,16 @@ inThisBuild(
       dynverGitDescribeOutput.value.mkVersion(dynVer, curVersion)
     },
     organization := "org.scalameta",
-    homepage := Some(url("https://github.com/scalameta/munit")),
+    homepage := Some(uri("https://github.com/scalameta/munit")),
     licenses := List(
-      "Apache-2.0" -> url("http://www.apache.org/licenses/LICENSE-2.0")
+      "Apache-2.0" -> uri("http://www.apache.org/licenses/LICENSE-2.0")
     ),
     developers := List(
       Developer(
         "olafurpg",
         "Ólafur Páll Geirsson",
         "olafurpg@gmail.com",
-        url("https://geirsson.com")
+        uri("https://geirsson.com")
       )
     ),
     scalaVersion := scala213,
@@ -76,7 +76,7 @@ val isScala3Setting = Def.setting {
 def isScala3(v: Option[(Long, Long)]): Boolean = v.exists(_._1 == 3)
 
 def onOtherPlatform(except: AutoPlugin*): Project => Project =
-  _.disablePlugins(MimaPlugin +: except: _*)
+  _.disablePlugins(MimaPlugin +: except*)
 val onJS: Project => Project = onOtherPlatform()
 val onNative: Project => Project = onOtherPlatform(ScalafixPlugin)
 
@@ -111,8 +111,18 @@ val sharedSettings = Def.settings(
           "-Ywarn-unused:imports"
         )
     }
-  }
+  },
+  fatalWarnings(Compile),
+  fatalWarnings(Test)
 )
+
+def fatalWarnings(config: Configuration) =
+  config / compile / scalacOptions ++= {
+    CrossVersion.partialVersion(scalaVersion.value) match {
+      case Some((2, 12)) => List("-deprecation", "-feature", "-Xfatal-warnings")
+      case _             => List("-deprecation", "-feature", "-Werror")
+    }
+  }
 
 val munitScalacheckName = "munit-scalacheck"
 

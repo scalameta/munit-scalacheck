@@ -4,6 +4,7 @@ import org.scalacheck.Prop
 import org.scalacheck.Test as ScalaCheckTest
 import org.scalacheck.util.Pretty
 import org.scalacheck.rng.Seed
+import scala.language.implicitConversions
 import scala.util.Success
 import scala.util.Failure
 import scala.util.Try
