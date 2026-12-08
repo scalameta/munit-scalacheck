@@ -1,7 +1,7 @@
 package munit
 
 import org.scalacheck.Prop
-import org.scalacheck.{Test => ScalaCheckTest}
+import org.scalacheck.Test as ScalaCheckTest
 import org.scalacheck.util.Pretty
 import org.scalacheck.rng.Seed
 import scala.util.Success
@@ -63,7 +63,7 @@ trait ScalaCheckSuite extends FunSuite {
     )
 
   private def propToTry(prop: Prop, test: Test): Try[Unit] = {
-    import ScalaCheckTest._
+    import ScalaCheckTest.*
     def makeSeed() =
       scalaCheckTestParameters.initialSeed.getOrElse(
         Seed.fromBase64(scalaCheckInitialSeed).get
@@ -98,7 +98,7 @@ trait ScalaCheckSuite extends FunSuite {
         Success(())
       case status @ PropException(_, e, _) =>
         e match {
-          case f: FailExceptionLike[_] =>
+          case f: FailExceptionLike[?] =>
             // Promote FailException (i.e failed assertions) to property failures
             val r = result.copy(status = Failed(status.args, status.labels))
             Failure(f.withMessage(e.getMessage + "\n\n" + renderResult(r)))
