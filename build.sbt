@@ -104,6 +104,8 @@ val sharedSettings = Def.settings(
       case _ =>
         List(
           "-Yrangepos",
+          // accept Scala 3 syntax, such as `import a.*`
+          "-Xsource:3",
           // -Xlint is unusable because of
           // https://github.com/scala/bug/issues/10448
           "-Ywarn-unused:imports"
