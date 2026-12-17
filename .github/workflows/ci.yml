@@ -4,6 +4,8 @@ on:
     branches:
       - main
   pull_request:
+env:
+  SBT_OPTS: -Dsbt.override.build.repos=true -Dsbt.repository.config=${{ github.workspace }}/.github/sbt-repositories
 jobs:
   jvm:
     strategy:
