@@ -3,7 +3,7 @@ import Extensions.*
 
 def junitVersion = "4.13.2"
 
-def munitVersion = "1.3.6"
+def munitVersion = "1.3.7"
 
 inThisBuild(
   List(
